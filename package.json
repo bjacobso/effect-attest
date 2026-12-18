@@ -1,0 +1,101 @@
+{
+  "name": "effect-attest",
+  "version": "0.1.0",
+  "description": "Multi-party attested ceremonies, hash-chained evidence bundles, and offline Ed25519 verification on Effect, compiled from Forma",
+  "keywords": [
+    "attest",
+    "attestation",
+    "audit",
+    "ceremony",
+    "ed25519",
+    "effect",
+    "esign",
+    "evidence",
+    "forma",
+    "jcs",
+    "typescript"
+  ],
+  "homepage": "https://github.com/bjacobso/effect-attest#readme",
+  "bugs": {
+    "url": "https://github.com/bjacobso/effect-attest/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bjacobso/effect-attest.git"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./Diagnostic": {
+      "types": "./dist/Diagnostic.d.ts",
+      "import": "./dist/Diagnostic.js"
+    },
+    "./Ir": {
+      "types": "./dist/Ir.d.ts",
+      "import": "./dist/Ir.js"
+    },
+    "./Forma": {
+      "types": "./dist/Forma.d.ts",
+      "import": "./dist/Forma.js"
+    },
+    "./Kernel": {
+      "types": "./dist/Kernel.d.ts",
+      "import": "./dist/Kernel.js"
+    },
+    "./Chain": {
+      "types": "./dist/Chain.d.ts",
+      "import": "./dist/Chain.js"
+    },
+    "./Verify": {
+      "types": "./dist/Verify.d.ts",
+      "import": "./dist/Verify.js"
+    },
+    "./Runtime": {
+      "types": "./dist/Runtime.d.ts",
+      "import": "./dist/Runtime.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "oxfmt --write src test package.json tsconfig.json tsconfig.build.json tsdown.config.ts turbo.json .oxlintrc.json .oxfmtrc.json README.md",
+    "format:check": "oxfmt --check src test package.json tsconfig.json tsconfig.build.json tsdown.config.ts turbo.json .oxlintrc.json .oxfmtrc.json README.md",
+    "lint": "oxlint --deny-warnings src test",
+    "lint:fix": "pnpm lint --fix",
+    "check": "turbo run typecheck lint format:check test",
+    "prepublishOnly": "pnpm check"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "effect": "4.2.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "rolldown": "^1.4.0",
+    "tsdown": "0.23.8",
+    "turbo": "2.11.13",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "effect": "^4.1.0 || ^4.2.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@10.20.0"
+}
