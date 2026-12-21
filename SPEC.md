@@ -45,28 +45,28 @@ The first ceremonies are the US Form I-9 and a travel nurse's licence check.
 
 ## 3. The model
 
-| Term | Meaning |
-| --- | --- |
-| Spec | The definition of a ceremony: roles, fields, steps and rules. Identified by `specHash`, the hash of its canonical JSON. |
-| Role | A participant kind: `human`, `agent` or `connector`. |
-| Field | A typed value (`string`, `number`, `boolean`, `date`, `choice`, `file`). May be `:sensitive`. |
-| Step | Work one role does: `form`, `review`, `ai_check` or `connector_call`. Names the fields it supplies, the steps it comes after, an optional condition, an optional rework target and an optional statement to sign. |
-| Rule | A condition over fields that must hold for a turn to be accepted. |
-| Turn | One submission of a step's fields by an actor in that step's role. |
-| Event | A turn, a signature, a rework request, the opening or the seal. Events are the only stored truth. |
-| State | A fold of the events. Never stored as the source of anything. |
-| Bundle | A file holding the spec, the events and whichever values the holder chose to show. |
+| Term   | Meaning                                                                                                                                                                                                           |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec   | The definition of a ceremony: roles, fields, steps and rules. Identified by `specHash`, the hash of its canonical JSON.                                                                                           |
+| Role   | A participant kind: `human`, `agent` or `connector`.                                                                                                                                                              |
+| Field  | A typed value (`string`, `number`, `boolean`, `date`, `choice`, `file`). May be `:sensitive`.                                                                                                                     |
+| Step   | Work one role does: `form`, `review`, `ai_check` or `connector_call`. Names the fields it supplies, the steps it comes after, an optional condition, an optional rework target and an optional statement to sign. |
+| Rule   | A condition over fields that must hold for a turn to be accepted.                                                                                                                                                 |
+| Turn   | One submission of a step's fields by an actor in that step's role.                                                                                                                                                |
+| Event  | A turn, a signature, a rework request, the opening or the seal. Events are the only stored truth.                                                                                                                 |
+| State  | A fold of the events. Never stored as the source of anything.                                                                                                                                                     |
+| Bundle | A file holding the spec, the events and whichever values the holder chose to show.                                                                                                                                |
 
 A step is in exactly one status, derived from the events:
 
-| Status | Meaning |
-| --- | --- |
-| `blocked` | A step it comes after is not finished, or its condition is not yet known |
-| `ready` | It can accept a turn |
-| `uncertain` | A connector acknowledged a request but reported no result |
-| `awaiting_signature` | A turn was accepted and the step requires a signature |
-| `completed` | The turn, and the signature if required, are in the chain |
-| `skipped` | Its condition is known to be false |
+| Status               | Meaning                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| `blocked`            | A step it comes after is not finished, or its condition is not yet known |
+| `ready`              | It can accept a turn                                                     |
+| `uncertain`          | A connector acknowledged a request but reported no result                |
+| `awaiting_signature` | A turn was accepted and the step requires a signature                    |
+| `completed`          | The turn, and the signature if required, are in the chain                |
+| `skipped`            | Its condition is known to be false                                       |
 
 Conditions are three-valued. A condition over a field with no value is unknown, not false.
 An unknown condition blocks; it never skips.
@@ -144,14 +144,14 @@ The printer is lossless: formatting a compiled spec and compiling it again gives
 
 ### 6.1 Commands and events
 
-| Command | Event | Accepted when |
-| --- | --- | --- |
-| `OpenAttestation` | `AttestationOpened` | The spec is valid and the id is unused. The event carries the whole spec. |
-| `SubmitTurn` | `TurnSubmitted` | The step is `ready` or `uncertain`, the actor's authority covers the step's role, every required and visible field is present and valid, every rule holds, and the role kind's provenance is present |
-| `RequestRework` | `ReworkRequested` | The step names that target and has an accepted turn |
-| `SignTurn` | `TurnSigned` | The step is `awaiting_signature`, the statement is the spec's, consent was given, and the signature verifies |
-| `SealAttestation` | `AttestationSealed` | Every step is `completed` or `skipped` |
-| `SaveDraft` | none | Always; sensitive fields are dropped |
+| Command           | Event               | Accepted when                                                                                                                                                                                        |
+| ----------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OpenAttestation` | `AttestationOpened` | The spec is valid and the id is unused. The event carries the whole spec.                                                                                                                            |
+| `SubmitTurn`      | `TurnSubmitted`     | The step is `ready` or `uncertain`, the actor's authority covers the step's role, every required and visible field is present and valid, every rule holds, and the role kind's provenance is present |
+| `RequestRework`   | `ReworkRequested`   | The step names that target and has an accepted turn                                                                                                                                                  |
+| `SignTurn`        | `TurnSigned`        | The step is `awaiting_signature`, the statement is the spec's, consent was given, and the signature verifies                                                                                         |
+| `SealAttestation` | `AttestationSealed` | Every step is `completed` or `skipped`                                                                                                                                                               |
+| `SaveDraft`       | none                | Always; sensitive fields are dropped                                                                                                                                                                 |
 
 Nothing may follow `AttestationSealed`. A refusal is a typed error with a code, the step
 and a message a caller can act on. It adds no event.
@@ -198,11 +198,11 @@ keyId       = "ed25519:" ‖ first 32 hex digits of sha256(publicKeyHex)
 
 There are three kinds of key.
 
-| Kind | Held by | Signs |
-| --- | --- | --- |
-| `recorder` | The host that admits events | Every event |
-| `party` | A person, or a host acting at their instruction | The turns they attest (`TurnSigned`) |
-| `runner` | Whatever ran an AI check or called an outside system | Optionally, its own turn's commitments and provenance |
+| Kind       | Held by                                              | Signs                                                 |
+| ---------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| `recorder` | The host that admits events                          | Every event                                           |
+| `party`    | A person, or a host acting at their instruction      | The turns they attest (`TurnSigned`)                  |
+| `runner`   | Whatever ran an AI check or called an outside system | Optionally, its own turn's commitments and provenance |
 
 The recorder's signature is what stops a holder of a bundle from rewriting the events no
 person signed: an AI result, a registry answer, a rework, the seal. A party signature
@@ -278,13 +278,13 @@ trusted key to check it against. Every turn event records its authority: either
 
 A bundle is one JSON file, format `effect-attest-bundle-v2`.
 
-| Part | Contents |
-| --- | --- |
-| Header | `attestationId`, `specHash`, `genesis`, `headHash`, when exported |
-| Events | Every event with its recorder signature. The first carries the spec. |
-| Disclosures | For each turn and field: the value and salt, or the commitment alone |
-| Keys | The public keys that signed, each with its kind. Information only. |
-| Snapshot | Status, completed and skipped steps, shown values, withheld fields, sealed artifacts |
+| Part        | Contents                                                                             |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Header      | `attestationId`, `specHash`, `genesis`, `headHash`, when exported                    |
+| Events      | Every event with its recorder signature. The first carries the spec.                 |
+| Disclosures | For each turn and field: the value and salt, or the commitment alone                 |
+| Keys        | The public keys that signed, each with its kind. Information only.                   |
+| Snapshot    | Status, completed and skipped steps, shown values, withheld fields, sealed artifacts |
 
 `verifyBundle(bundle, { trustedKeys, ... })` requires trusted keys. It checks, in order:
 
@@ -305,10 +305,10 @@ A bundle is one JSON file, format `effect-attest-bundle-v2`.
 
 The result states how far the record was checked:
 
-| Level | Meaning |
-| --- | --- |
-| `reproduced` | Every value a condition or rule reads was shown, and replay reached the same statuses |
-| `supported` | The chain, signatures and shown values are authentic. Conditions over withheld fields were not re-evaluated. |
+| Level        | Meaning                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------ |
+| `reproduced` | Every value a condition or rule reads was shown, and replay reached the same statuses                        |
+| `supported`  | The chain, signatures and shown values are authentic. Conditions over withheld fields were not re-evaluated. |
 
 **Withheld values and replay.** A value that was committed in the chain but is withheld
 from this bundle is not the same as a value nobody supplied. `validateEvent` tells them
@@ -328,20 +328,20 @@ for verification.
 
 ### 6.7 Modules
 
-| Subpath | Provides | May import |
-| --- | --- | --- |
-| `effect-attest/Ir` | Spec schemas, expressions, the static validator | `effect` |
-| `effect-attest/Forma` | Reader, compiler, printer, TypeScript emitter | `effect` |
-| `effect-attest/Kernel` | `decide`, `validateEvent`, `evolve`, `foldEvents`, `projectForRole` | `effect` |
-| `effect-attest/Chain` | Canonical JSON, hashes, commitments, signatures, bundles, `disclose` | `effect`, WebCrypto |
-| `effect-attest/Verify` | `verifyBundle`, `inspectBundle` | `effect`, WebCrypto |
-| `effect-attest/Runtime` | `Attestations` and the ports: store, sealer, agent runner, connector runner, artifact renderer | `effect` |
-| `effect-attest/Sql` | The SQL store | `effect/sql` |
-| `effect-attest/Pdf` | Certificate and form-filling renderers | `effect-pdf` (optional peer) |
-| `effect-attest/Grants` | Issuing and checking grants, scoped sessions | `effect`, WebCrypto |
-| `effect-attest/Tools` | A tool catalogue and JSON-RPC handler for MCP hosts | `effect` |
-| `effect-attest/Testing` | Seeded generators, law checkers and the tamper matrix, for spec authors | `effect` |
-| `effect-attest/Cli` | `check`, `fmt`, `codegen`, `verify`, `mcp` | `node:*` |
+| Subpath                 | Provides                                                                                       | May import                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------- |
+| `effect-attest/Ir`      | Spec schemas, expressions, the static validator                                                | `effect`                     |
+| `effect-attest/Forma`   | Reader, compiler, printer, TypeScript emitter                                                  | `effect`                     |
+| `effect-attest/Kernel`  | `decide`, `validateEvent`, `evolve`, `foldEvents`, `projectForRole`                            | `effect`                     |
+| `effect-attest/Chain`   | Canonical JSON, hashes, commitments, signatures, bundles, `disclose`                           | `effect`, WebCrypto          |
+| `effect-attest/Verify`  | `verifyBundle`, `inspectBundle`                                                                | `effect`, WebCrypto          |
+| `effect-attest/Runtime` | `Attestations` and the ports: store, sealer, agent runner, connector runner, artifact renderer | `effect`                     |
+| `effect-attest/Sql`     | The SQL store                                                                                  | `effect/sql`                 |
+| `effect-attest/Pdf`     | Certificate and form-filling renderers                                                         | `effect-pdf` (optional peer) |
+| `effect-attest/Grants`  | Issuing and checking grants, scoped sessions                                                   | `effect`, WebCrypto          |
+| `effect-attest/Tools`   | A tool catalogue and JSON-RPC handler for MCP hosts                                            | `effect`                     |
+| `effect-attest/Testing` | Seeded generators, law checkers and the tamper matrix, for spec authors                        | `effect`                     |
+| `effect-attest/Cli`     | `check`, `fmt`, `codegen`, `verify`, `mcp`                                                     | `node:*`                     |
 
 The root export re-exports everything except `Cli`, `Sql` and `Pdf`.
 
@@ -409,17 +409,17 @@ Both live in `examples/` as `.forma` files and are the specs every test suite ru
 
 ## 9. Milestones
 
-| Step | Deliverable | Done when |
-| --- | --- | --- |
-| M0 | The proof of concept | Done at `8c93eff`: nine tests, bundle format v1 |
-| M1 | Core v2: sections 6.1 to 6.3 and 6.6, on `feat/core` | The forgery, tampering, trust and one-rule tests of section 8 pass. No source file reads the system clock. |
-| M2 | The store port, the memory store and the SQL store (section 6.4) | The shared suite passes on memory, SQLite and Postgres, including the race and erasure |
-| M3 | Artifacts (section 6.7) | The I-9 seals a filled form with a certificate page; the artifact tests pass |
-| M4 | Grants, tools and the CLI (sections 6.5 and 6.7) | The licence ceremony runs end to end through tools alone, each party under its own grant; the authority tests pass |
-| M5 | `Testing` and the two reference ceremonies | The laws of section 8 hold over at least 100 seeds for both; a spec author can run them on a third spec with one call |
-| M6 | Release 0.1.0 | CI runs test, typecheck, lint, format and build. The README says nothing this document does not. `npm pack` contains only what section 6.7 lists. |
-| M7 | A host | An existing application completes one real ceremony on the library, with its own store, keys and pages |
-| M8 | Evidence for a system of record | A sealed ceremony is accepted as evidence by `attest` or WorldVM, by head hash, and can be re-verified there |
+| Step | Deliverable                                                      | Done when                                                                                                                                         |
+| ---- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0   | The proof of concept                                             | Done at `8c93eff`: nine tests, bundle format v1                                                                                                   |
+| M1   | Core v2: sections 6.1 to 6.3 and 6.6, on `feat/core`             | The forgery, tampering, trust and one-rule tests of section 8 pass. No source file reads the system clock.                                        |
+| M2   | The store port, the memory store and the SQL store (section 6.4) | The shared suite passes on memory, SQLite and Postgres, including the race and erasure                                                            |
+| M3   | Artifacts (section 6.7)                                          | The I-9 seals a filled form with a certificate page; the artifact tests pass                                                                      |
+| M4   | Grants, tools and the CLI (sections 6.5 and 6.7)                 | The licence ceremony runs end to end through tools alone, each party under its own grant; the authority tests pass                                |
+| M5   | `Testing` and the two reference ceremonies                       | The laws of section 8 hold over at least 100 seeds for both; a spec author can run them on a third spec with one call                             |
+| M6   | Release 0.1.0                                                    | CI runs test, typecheck, lint, format and build. The README says nothing this document does not. `npm pack` contains only what section 6.7 lists. |
+| M7   | A host                                                           | An existing application completes one real ceremony on the library, with its own store, keys and pages                                            |
+| M8   | Evidence for a system of record                                  | A sealed ceremony is accepted as evidence by `attest` or WorldVM, by head hash, and can be re-verified there                                      |
 
 M1 lands first. M2 to M5 are built on `feat/core`, not on `main`, since the bundle format
 and the store port both change in M1. The claims in section 1 are judged at M7.
@@ -440,12 +440,12 @@ Record at M6 and M7, with the machine and runtime beside each figure.
 
 ## 11. Relation to other projects
 
-| Project | Relation |
-| --- | --- |
-| Forma | The authoring language. `effect-attest` owns the `attestation` form and nothing else in it. |
-| `attest`, WorldVM | Systems of record. A requirement there may be `:satisfied-by (attested <spec>)`. They store the head hash and the claims of a sealed ceremony, and decide what it is evidence for. `effect-attest` never reads their state. |
-| ontology.run (`document-workflow-service`) | An existing host with its own audit trail and signing. M7's candidate. Its salted per-field commitments are the same idea; its work on showing part of a structured value informs section 12. |
-| `effect-pdf` | Renders artifacts. Optional. |
+| Project                                    | Relation                                                                                                                                                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Forma                                      | The authoring language. `effect-attest` owns the `attestation` form and nothing else in it.                                                                                                                                 |
+| `attest`, WorldVM                          | Systems of record. A requirement there may be `:satisfied-by (attested <spec>)`. They store the head hash and the claims of a sealed ceremony, and decide what it is evidence for. `effect-attest` never reads their state. |
+| ontology.run (`document-workflow-service`) | An existing host with its own audit trail and signing. M7's candidate. Its salted per-field commitments are the same idea; its work on showing part of a structured value informs section 12.                               |
+| `effect-pdf`                               | Renders artifacts. Optional.                                                                                                                                                                                                |
 
 The chain conventions follow `attest` (`SPEC.md` sections 6.9 and 6.10) where the two
 overlap: RFC 8785, a versioned body, reader-supplied keys, and a result that says how far
